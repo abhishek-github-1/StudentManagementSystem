@@ -190,6 +190,29 @@ Try rebuilding the project:
 mvn clean install
 ```
 
+## Key Concepts
+1. Java Programming
+2. Spring Boot
+3. Spring Data JPA
+4. Hibernate ORM
+5. MySQL Database
+6. Spring Security
+7. RESTful APIs
+8. Maven
+9. HTTP methods (GET, POST, PUT, DELETE)
+10. CRUD Operations
+11. Entity Management
+12. Dependency Injection
+13. Client Server Model
+
+## Learning Outcomes
+1. Backend Development
+2. REST API Development
+3. Spring Boot Configuration
+4. ORM Implementation
+5. Authentication and Authorization
+6. Dependency Management
+
 ## Developer
 
 Abhishek Sharma
