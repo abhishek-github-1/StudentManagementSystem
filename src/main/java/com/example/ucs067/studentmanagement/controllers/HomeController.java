@@ -40,7 +40,6 @@ public class HomeController {
     @GetMapping("/student")
     public Student getStudent() {
         return new Student(
-                1,
                 "Rahul",
                 "rahul@example.com"
         );
