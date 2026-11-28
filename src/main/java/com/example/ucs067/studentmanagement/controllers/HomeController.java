@@ -4,6 +4,7 @@ import com.example.ucs067.studentmanagement.models.Student;
 import com.example.ucs067.studentmanagement.repository.StudentRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -112,7 +113,10 @@ public class HomeController {
         return studentRepository.findAll(pageable);
     }
 
-
+    @GetMapping("/students/sort/name")
+    public List<Student> getStudentsSortedByName() {
+        return studentRepository.findAll(Sort.by("name"));
+    }
 
 }
 
