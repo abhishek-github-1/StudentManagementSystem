@@ -2,6 +2,8 @@ package com.example.ucs067.studentmanagement.controllers;
 
 import com.example.ucs067.studentmanagement.models.Student;
 import com.example.ucs067.studentmanagement.repository.StudentRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -43,6 +45,15 @@ public class HomeController {
         return studentRepository.save(student);
     }
 
+    @PostMapping("/students/all")
+    public List<Student> addStudents(@RequestBody List<Student> students) {
+        List<Student> retList = new ArrayList<>();
+        students.forEach(student -> {
+            retList.add(studentRepository.save(student));
+        });
+        return retList;
+    }
+
     // GET student by ID
     @GetMapping("/students/{id}")
     public ResponseEntity<Student> getStudentById(@PathVariable int id) {
@@ -81,5 +92,27 @@ public class HomeController {
 
         return ResponseEntity.ok("Student deleted successfully");
     }
+    @GetMapping("/students/search/name/{name}")
+    public List<Student> searchByName(@PathVariable String name) {
+        return studentRepository.findByName(name);
+    }
+
+    @GetMapping("/students/search/name/contains/{keyword}")
+    public List<Student> searchByNameContaining(@PathVariable String keyword) {
+        return studentRepository.findByNameContaining(keyword);
+    }
+
+    @GetMapping("/students/search/email/{email}")
+    public List<Student> searchByEmail(@PathVariable String email) {
+        return studentRepository.findByEmail(email);
+    }
+
+    @GetMapping("/students/page")
+    public Page<Student> getStudentsPage(Pageable pageable) {
+        return studentRepository.findAll(pageable);
+    }
+
+
+
 }
 
