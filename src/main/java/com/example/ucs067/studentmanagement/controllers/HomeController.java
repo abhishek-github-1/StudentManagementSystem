@@ -1,6 +1,8 @@
 package com.example.ucs067.studentmanagement.controllers;
 
+import com.example.ucs067.studentmanagement.models.Course;
 import com.example.ucs067.studentmanagement.models.Student;
+import com.example.ucs067.studentmanagement.repository.CourseRepository;
 import com.example.ucs067.studentmanagement.repository.StudentRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -15,9 +17,18 @@ import java.util.List;
 public class HomeController {
 
     private final StudentRepository studentRepository;
+    private final CourseRepository courseRepository;
 
-    public HomeController(StudentRepository studentRepository) {
+    public HomeController(
+            StudentRepository studentRepository,
+            CourseRepository courseRepository) {
+
         this.studentRepository = studentRepository;
+        this.courseRepository = courseRepository;
+    }
+    @GetMapping("/courses")
+    public List<Course> getCourses() {
+        return courseRepository.findAll();
     }
 
     @GetMapping("/hello")
@@ -40,19 +51,37 @@ public class HomeController {
         return studentRepository.findAll();
     }
 
+    // GET students with pagination
+    @GetMapping("/students/page")
+    public Page<Student> getStudentsPage(Pageable pageable) {
+        return studentRepository.findAll(pageable);
+    }
+
+    // GET students sorted by name
+    @GetMapping("/students/sort/name")
+    public List<Student> getStudentsSortedByName() {
+        return studentRepository.findAll(Sort.by("name"));
+    }
+
+    @GetMapping("/students/search/name/{name}")
+    public List<Student> searchByName(@PathVariable String name) {
+        return studentRepository.findByName(name);
+    }
+
+    @GetMapping("/students/search/name/contains/{keyword}")
+    public List<Student> searchByNameContaining(@PathVariable String keyword) {
+        return studentRepository.findByNameContaining(keyword);
+    }
+
+    @GetMapping("/students/search/email/{email}")
+    public List<Student> searchByEmail(@PathVariable String email) {
+        return studentRepository.findByEmail(email);
+    }
+
     // POST - add a new student
     @PostMapping("/students")
     public Student addStudent(@RequestBody Student student) {
         return studentRepository.save(student);
-    }
-
-    @PostMapping("/students/all")
-    public List<Student> addStudents(@RequestBody List<Student> students) {
-        List<Student> retList = new ArrayList<>();
-        students.forEach(student -> {
-            retList.add(studentRepository.save(student));
-        });
-        return retList;
     }
 
     // GET student by ID
@@ -93,30 +122,20 @@ public class HomeController {
 
         return ResponseEntity.ok("Student deleted successfully");
     }
-    @GetMapping("/students/search/name/{name}")
-    public List<Student> searchByName(@PathVariable String name) {
-        return studentRepository.findByName(name);
-    }
+    @PostMapping("/students/{studentId}/courses")
+    public ResponseEntity<Course> addCourseToStudent(
+            @PathVariable int studentId,
+            @RequestBody Course course) {
 
-    @GetMapping("/students/search/name/contains/{keyword}")
-    public List<Student> searchByNameContaining(@PathVariable String keyword) {
-        return studentRepository.findByNameContaining(keyword);
-    }
-
-    @GetMapping("/students/search/email/{email}")
-    public List<Student> searchByEmail(@PathVariable String email) {
-        return studentRepository.findByEmail(email);
-    }
-
-    @GetMapping("/students/page")
-    public Page<Student> getStudentsPage(Pageable pageable) {
-        return studentRepository.findAll(pageable);
-    }
-
-    @GetMapping("/students/sort/name")
-    public List<Student> getStudentsSortedByName() {
-        return studentRepository.findAll(Sort.by("name"));
+        return studentRepository.findById(studentId)
+                .map(student -> {
+                    course.setStudent(student);
+                    Course savedCourse = courseRepository.save(course);
+                    return ResponseEntity.ok(savedCourse);
+                })
+                .orElse(ResponseEntity.notFound().build());
     }
 
 }
+
 
